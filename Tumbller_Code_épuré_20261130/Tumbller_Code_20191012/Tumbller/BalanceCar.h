@@ -1,5 +1,5 @@
 /*
- * @Description: In User Settings Edit
+ * @Description: Asservissement d'équilibre à 200 Hz (interruption 5 ms)
  * @Author: your name
  * @Date: 2019-10-08 09:35:07
  * @LastEditTime: 2019-10-11 16:25:04
@@ -8,22 +8,20 @@
 #include "MsTimer2.h"
 #include "KalmanFilter.h"
 #include "I2Cdev.h"
-//#include "MPU6050_6Axis_MotionApps20.h"
-
 #include "MPU6050.h"
 #include "Wire.h"
+
 MPU6050 mpu;
 KalmanFilter kalmanfilter;
 
-//Setting PID parameters
-
+// Paramètres PID
 double kp_balance = 55, kd_balance = 0.75;
 double kp_speed = 10, ki_speed = 0.26;
 double kp_turn = 2.5, kd_turn = 0.5;
 
-//Setting MPU6050 calibration parameters
-double angle_zero = 0;            //x axle angle calibration
-double angular_velocity_zero = 0; //x axle angular velocity calibration
+// Calibration MPU6050
+double angle_zero = 0;
+double angular_velocity_zero = 0;
 
 volatile unsigned long encoder_count_right_a = 0;
 volatile unsigned long encoder_count_left_a = 0;
@@ -43,8 +41,6 @@ int setting_turn_speed = 0;
 double pwm_left = 0;
 double pwm_right = 0;
 float kalmanfilter_angle;
-// char balance_angle_min = -27;
-// char balance_angle_max = 27;
 char balance_angle_min = -22;
 char balance_angle_max = 22;
 
@@ -112,20 +108,13 @@ void balanceCar()
     carStop();
   }
 
-  if (motion_mode == STOP && key_flag != '4')
+  if (motion_mode == STOP)
   {
     car_speed_integeral = 0;
     setting_car_speed = 0;
     pwm_left = 0;
     pwm_right = 0;
     carStop();
-  }
-  else if (motion_mode == STOP)
-  {
-    car_speed_integeral = 0;
-    setting_car_speed = 0;
-    pwm_left = 0;
-    pwm_right = 0;
   }
   else
   {
