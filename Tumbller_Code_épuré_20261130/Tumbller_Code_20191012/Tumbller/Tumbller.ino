@@ -1,5 +1,5 @@
 /*
- * @Description: In User Settings Edit
+ * @Description: Version épurée - Auto-balancement et base pour machine à états de mission
  * @Author: your name
  * @Date: 2019-09-12 14:51:36
  * @LastEditTime: 2019-10-11 16:39:57
@@ -18,130 +18,17 @@
 unsigned long start_prev_time = 0;
 boolean carInitialize_en = true;
 
+// Fonctions autonomes constructeur supprimées au profit de la future machine à états
 void functionMode()
 {
-  switch (function_mode)
-  {
-  case IDLE:
-    break;
-  case IRREMOTE:
-    break;
-  case OBSTACLE:
-    obstacleAvoidanceMode();
-    break;
-  case FOLLOW:
-    followMode();
-    break;
-  case BLUETOOTH:
-    break;
-  case FOLLOW2:
-    followMode2();
-    break;
-  default:
-    break;
-  }
+  // TODO : Logique de la future machine à états de mission
 }
 
+// Consignes conservées uniquement pour l'auto-balancement
 void setMotionState()
 {
   switch (motion_mode)
   {
-  case FORWARD:
-    switch (function_mode)
-    {
-    case FOLLOW:
-      setting_car_speed = 20;
-      setting_turn_speed = 0;
-      break;
-    case FOLLOW2:
-      setting_car_speed = 20;
-      setting_turn_speed = 0;
-      break;
-    case BLUETOOTH:
-      setting_car_speed = 80;
-      break;
-    case IRREMOTE:
-      setting_car_speed = 80;
-      setting_turn_speed = 0;
-      break;
-    default:
-      setting_car_speed = 40;
-      setting_turn_speed = 0;
-      break;
-    }
-    break;
-  case BACKWARD:
-    switch (function_mode)
-    {
-    case FOLLOW:
-      setting_car_speed = -20;
-      setting_turn_speed = 0;
-      break;
-    case FOLLOW2:
-      setting_car_speed = -20;
-      setting_turn_speed = 0;
-      break;
-    case BLUETOOTH:
-      setting_car_speed = -80;
-      break;
-    case IRREMOTE:
-      setting_car_speed = -80;
-      setting_turn_speed = 0;
-      break;
-    default:
-      setting_car_speed = -40;
-      setting_turn_speed = 0;
-      break;
-    }
-    break;
-  case TURNLEFT:
-    switch (function_mode)
-    {
-    case FOLLOW:
-      setting_car_speed = 0;
-      setting_turn_speed = 50;
-      break;
-    case FOLLOW2:
-      setting_car_speed = 0;
-      setting_turn_speed = 50;
-      break;
-    case BLUETOOTH:
-      setting_turn_speed = 80;
-      break;
-    case IRREMOTE:
-      setting_car_speed = 0;
-      setting_turn_speed = 80;
-      break;
-    default:
-      setting_car_speed = 0;
-      setting_turn_speed = 50;
-      break;
-    }
-    break;
-  case TURNRIGHT:
-    switch (function_mode)
-    {
-    case FOLLOW:
-      setting_car_speed = 0;
-      setting_turn_speed = -50;
-      break;
-    case FOLLOW2:
-      setting_car_speed = 0;
-      setting_turn_speed = -50;
-      break;
-    case BLUETOOTH:
-      setting_turn_speed = -80;
-      break;
-    case IRREMOTE:
-      setting_car_speed = 0;
-      setting_turn_speed = -80;
-      break;
-    default:
-      setting_car_speed = 0;
-      setting_turn_speed = -50;
-      break;
-    }
-    break;
   case STANDBY:
     setting_car_speed = 0;
     setting_turn_speed = 0;
@@ -180,154 +67,8 @@ void setMotionState()
   }
 }
 
-void keyEventHandle()
-{
-  if (key_value != '\0')
-  {
-    key_flag = key_value;
-
-    switch (key_value)
-    {
-    case 's':
-      rgb.lightOff();
-      motion_mode = STANDBY;
-      break;
-    case 'f':
-      rgb.flashBlueColorFront();
-      motion_mode = FORWARD;
-      break;
-    case 'b':
-      rgb.flashBlueColorback();
-      motion_mode = BACKWARD;
-      break;
-    case 'l':
-      rgb.flashBlueColorLeft();
-      motion_mode = TURNLEFT;
-      break;
-    case 'i':
-      rgb.flashBlueColorRight();
-      motion_mode = TURNRIGHT;
-      break;
-    case '1':
-      function_mode = FOLLOW;
-      follow_flag = 0;
-      follow_prev_time = millis();
-      break;
-    case '2':
-      function_mode = OBSTACLE;
-      obstacle_avoidance_flag = 0;
-      obstacle_avoidance_prev_time = millis();
-      break;
-    case '3':
-    rgb_loop:
-      key_value = '\0';
-      rgb.flag++;
-      if (rgb.flag > 6)
-      {
-        rgb.flag = 1;
-      }
-      switch (rgb.flag)
-      {
-      case 0:
-        break;
-      case 1:
-        if (rgb.theaterChaseRainbow(50) && key_value == '3')
-          goto rgb_loop;
-        break;
-      case 2:
-        if (rgb.rainbowCycle(20) && key_value == '3')
-          goto rgb_loop;
-        break;
-      case 3:
-        if (rgb.theaterChase(127, 127, 127, 50) && key_value == '3')
-          goto rgb_loop;
-        break;
-      case 4:
-        if (rgb.rainbow(20) && key_value == '3')
-          goto rgb_loop;
-        break;
-      case 5:
-        if (rgb.whiteOverRainbow(20, 30, 4) && key_value == '3')
-          goto rgb_loop;
-        break;
-      case 6:
-        if (rgb.rainbowFade2White(3, 50, 50) && key_value == '3')
-          goto rgb_loop;
-        break;
-        break;
-      default:
-        break;
-      }
-      break;
-    case '4':
-      function_mode = IDLE;
-      motion_mode = STOP;
-      carBack(110);
-      delay((kalmanfilter_angle - 30) * (kalmanfilter_angle - 30) / 8);
-      carStop();
-      start_prev_time = millis();
-      rgb.brightRedColor();
-      break;
-    case '5':
-      if (millis() - start_prev_time > 500 && kalmanfilter_angle >= balance_angle_min)
-      {
-        start_prev_time = millis();
-        motion_mode = START;
-      }
-      motion_mode = START;
-      break;
-    case '6':
-      rgb.brightness = 50;
-      rgb.setBrightness(rgb.brightness);
-      rgb.show();
-      break;
-    case '7':
-      rgb.brightRedColor();
-      rgb.brightness -= 25;
-      if (rgb.brightness <= 0)
-      {
-        rgb.brightness = 0;
-      }
-      rgb.setBrightness(rgb.brightness);
-      rgb.show();
-      break;
-    case '8':
-      rgb.brightRedColor();
-      rgb.brightness += 25;
-      if (rgb.brightness >= 255)
-      {
-        rgb.brightness = 255;
-      }
-      rgb.setBrightness(rgb.brightness);
-      rgb.show();
-      break;
-    case '9':
-      rgb.brightness = 0;
-      rgb.setBrightness(rgb.brightness);
-      rgb.show();
-      break;
-    case '0':
-      function_mode = FOLLOW2;
-      follow_flag = 0;
-      follow_prev_time = millis();
-      break;
-    case '*':
-      break;
-    case '#':
-      break;
-    default:
-      break;
-    }
-    if (key_flag == key_value)
-    {
-      key_value = '\0';
-    }
-  }
-}
-
 void setup()
 {
-
   Serial.begin(9600);
   ultrasonicInit();
   keyInit();
@@ -336,23 +77,24 @@ void setup()
   start_prev_time = millis();
   carInitialize();
 }
+
 void loop()
 {
-  getKeyValue();
-  getBluetoothData();
-  keyEventHandle();
+  // TODO : Remplacer la logique usine par la machine à états de mission
   getDistance();
   voltageMeasure();
   setMotionState();
   functionMode();
   checkObstacle();
   rgb.blink(100);
+
   static unsigned long print_time;
   if (millis() - print_time > 100)
   {
     print_time = millis();
     Serial.println(kalmanfilter.angle);
   }
+
   static unsigned long start_time;
   if (millis() - start_time < 10)
   {
@@ -360,8 +102,9 @@ void loop()
     motion_mode = STOP;
     carStop();
   }
-  if (millis() - start_time == 2000) // Enter the pendulum, the car balances...
+  if (millis() - start_time == 2000) // Entrée en équilibrage automatique
   {
-    key_value = '5';
+    motion_mode = START;
+    start_prev_time = millis();
   }
 }
